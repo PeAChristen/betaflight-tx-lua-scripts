@@ -20,6 +20,16 @@ end
 labels[#labels + 1] = { t = "Compass Settings", x = x,          y = inc.y(lineSpacing) }
 fields[#fields + 1] = { t = "Declination",      x = x + indent, y = inc.y(lineSpacing), sp = x + sp, min = minDecl, max = maxDecl, vals = { 1, 2 }, scale = 10 }
 
+-- The World Magnetic Model on the SD card, e.g. 2025 for WMM-2025
+local function modelText()
+    local D = assert(loadScript("COMPASS/declination.lua"))()
+    local ok, err = D.readHeader()
+    if ok then
+        return string.match(D.model, "%d+$") or D.model
+    end
+    return err == "WMM.COF missing" and "missing" or "corrupt"
+end
+
 -- Live satellite count, so it is clear when "calc decl" can run. The text is
 -- looked up whenever a renderer reads it, so every UI stays up to date.
 local T = assert(loadScript("COMPASS/telemetry.lua"))()
@@ -52,10 +62,16 @@ local function hintText()
 end
 
 fields[#fields + 1] = live({ t = "Satellites", x = x + indent, y = inc.y(lineSpacing), sp = x + sp, ro = true }, "value", satsText)
+if radio.highRes then
+    -- an extra row would push the button off a 272 pixel high screen
+    labels[1].t = "Compass Settings (WMM " .. modelText() .. ")"
+else
+    fields[#fields + 1] = { t = "WMM model", x = x + indent, y = inc.y(lineSpacing), sp = x + sp, value = modelText(), ro = true }
+end
+collectgarbage()
 
 -- The colour UIs have a button on the page instead of the menu
 if not radio.highRes then
-    inc.y(lineSpacing)
     labels[#labels + 1] = { t = "Hold [ENTER] for menu:", x = x, y = inc.y(lineSpacing) }
     labels[#labels + 1] = live({ x = x + indent, y = inc.y(lineSpacing) }, "t", hintText)
 end
