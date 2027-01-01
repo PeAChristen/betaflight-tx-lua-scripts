@@ -20,12 +20,12 @@ end
 labels[#labels + 1] = { t = "Compass Settings", x = x,          y = inc.y(lineSpacing) }
 fields[#fields + 1] = { t = "FC declination",   x = x + indent, y = inc.y(lineSpacing), sp = x + sp, min = minDecl, max = maxDecl, vals = { 1, 2 }, scale = 10 }
 
--- The World Magnetic Model on the SD card, e.g. 2025 for WMM-2025
-local function modelText()
+-- Last year covered by the World Magnetic Model on the SD card
+local function validToText()
     local D = assert(loadScript("COMPASS/declination.lua"))()
     local ok, err = D.readHeader()
     if ok then
-        return string.match(D.model, "%d+$") or D.model
+        return string.format("%d", D.validTo)
     end
     return err == "WMM.COF missing" and "missing" or "corrupt"
 end
@@ -64,9 +64,9 @@ end
 fields[#fields + 1] = live({ t = "Satellites", x = x + indent, y = inc.y(lineSpacing), sp = x + sp, ro = true }, "value", satsText)
 if radio.highRes then
     -- an extra row would push the button off a 272 pixel high screen
-    labels[1].t = "Compass Settings (WMM " .. modelText() .. ")"
+    labels[1].t = "Compass Settings (WMM to " .. validToText() .. ")"
 else
-    fields[#fields + 1] = { t = "WMM model", x = x + indent, y = inc.y(lineSpacing), sp = x + sp, value = modelText(), ro = true }
+    fields[#fields + 1] = { t = "WMM valid to", x = x + indent, y = inc.y(lineSpacing), sp = x + sp, value = validToText(), ro = true }
 end
 collectgarbage()
 
