@@ -4,7 +4,7 @@
 -- Works on Lua 5.2 (EdgeTX <= 2.10) and Lua 5.3 with 32-bit floats (EdgeTX >= 2.11).
 --
 --   local D = assert(loadScript("COMPASS/declination.lua"))()
---   D.readHeader()                       -> true | nil, err   (sets D.epoch, D.model)
+--   D.readHeader()                       -> true | nil, err   (sets D.epoch, D.model, D.validTo)
 --   D.checkDate({ year, mon, day })       -> "ok" | "expired" | "clock", decimal year to use
 --   D.start(lat, lon, alt_m, year)       -> true | nil, err
 --   D.step()                             -> nil (busy) | degrees | false, err
@@ -54,6 +54,7 @@ local function parseHeader(line)
         return nil, "WMM.COF corrupt"
     end
     D.epoch, D.model = epoch, model
+    D.validTo = math.ceil(epoch + VALID_YEARS) - 1   -- last full year
     return true
 end
 
