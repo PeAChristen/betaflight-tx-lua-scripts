@@ -118,5 +118,5 @@ The scripts are licensed under the [GNU General Public License v3.0](LICENSE), t
 
 - Original scripts: the Betaflight project and its contributors.
 - Magnetic declination, and related changes to the user interface and clock handling: added in this fork, 2025-2027.
-- `WMM.COF`: the World Magnetic Model, produced by NOAA's National Centers for Environmental Information and the British Geological Survey. It is not covered by the license above.
+- `WMM.COF` is the [World Magnetic Model 2025](https://www.ncei.noaa.gov/metadata/geoportal/rest/metadata/item/gov.noaa.ngdc:WMM2025/html), U.S. Government material that is not subject to copyright protection in the United States and is not covered by the license above. Source: NOAA NCEI Geomagnetic Modeling Team and British Geological Survey, 2024, DOI 10.25921/aqfd-sd83.
 - The calculation is tested against [pygeomag](https://github.com/boxpet/pygeomag).
