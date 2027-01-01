@@ -20,6 +20,16 @@ end
 labels[#labels + 1] = { t = "Compass Settings", x = x,          y = inc.y(lineSpacing) }
 fields[#fields + 1] = { t = "Declination",      x = x + indent, y = inc.y(lineSpacing), sp = x + sp, min = minDecl, max = maxDecl, vals = { 1, 2 }, scale = 10 }
 
+-- The World Magnetic Model on the SD card, e.g. 2025 for WMM-2025
+local function modelText()
+    local D = assert(loadScript("COMPASS/declination.lua"))()
+    local ok, err = D.readHeader()
+    if ok then
+        return string.match(D.model, "%d+$") or D.model
+    end
+    return err == "WMM.COF missing" and "missing" or "corrupt"
+end
+
 -- Live satellite count, so it is clear when "calc decl" can run
 local T = assert(loadScript("COMPASS/telemetry.lua"))()
 local hasSensor = getFieldInfo("Sats") ~= nil
@@ -40,7 +50,8 @@ local function updateSats(self)
 end
 
 fields[#fields + 1] = { t = "Satellites", x = x + indent, y = inc.y(lineSpacing), sp = x + sp, value = "---", ro = true, upd = updateSats }
-inc.y(lineSpacing)
+fields[#fields + 1] = { t = "WMM model", x = x + indent, y = inc.y(lineSpacing), sp = x + sp, value = modelText(), ro = true }
+collectgarbage()
 labels[#labels + 1] = { t = "Hold [ENTER] for menu:", x = x, y = inc.y(lineSpacing) }
 hint.x, hint.y = x + indent, inc.y(lineSpacing)
 labels[#labels + 1] = hint
