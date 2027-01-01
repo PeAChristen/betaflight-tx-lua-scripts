@@ -10,7 +10,18 @@ local function processMspReply(cmd,rx_buf,err)
     end
 end
 
+-- A craft with GPS sets its own clock, but only if nobody else has done it
+-- first, so the radio time is not sent there. Nor is it sent when the radio
+-- clock has been reset.
+local function radioTimeNeeded()
+    return getFieldInfo("Sats") == nil and getDateTime().year >= 2025
+end
+
 local function setRtc()
+    if not radioTimeNeeded() then
+        return true
+    end
+
     if lastRunTS == 0 or lastRunTS + INTERVAL < getTime() then
         -- only send datetime one time after telemetry connection became available
         -- or when connection is restored after e.g. lipo refresh
