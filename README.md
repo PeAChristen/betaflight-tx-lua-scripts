@@ -1,5 +1,6 @@
-Betaflight TX Lua scripts 1.8.0 with magnetic declination calculated from GPS, see [Magnetic declination](#magnetic-declination).
-The calculation is tested against https://github.com/boxpet/pygeomag.
+> **This is an unofficial fork of the [Betaflight TX Lua scripts](https://github.com/betaflight/betaflight-tx-lua-scripts) (release 1.8.0).** It adds magnetic declination calculated from GPS, see [Magnetic declination](#magnetic-declination). The official releases do not contain this. To use it, [build from source](#building-from-source).
+>
+> **Use at your own risk.** It has only been tested on the equipment the author owns, so far a RadioMaster Zorro. The RadioMaster TX16S is supported in simulation but has not been tested yet. See the [disclaimer](#disclaimer).
 
 ![BF lua logo light mode](docs/assets/images/bf_lua_logo_light_mode.png#gh-light-mode-only)
 ![BF lua logo dark mode](docs/assets/images/bf_lua_logo_dark_mode.png#gh-dark-mode-only)
@@ -101,3 +102,21 @@ Be aware that these versions are intended for testing / feedback only, and may b
 - Be sure to have `make` and `luac` in version 5.2 installed in the path
 - Run `make` from the root folder
 - The installation files will be created in the `obj` folder. Copy the files to your transmitter as instructed in the '[Installing](#installing)' section as if you unzipped from a downloaded file.
+
+## Disclaimer
+
+The changes in this fork are a hobby project and are not made, reviewed or supported by the Betaflight project.
+
+- You use the scripts at your own risk. They write settings to the flight controller, and a wrong setting can cause loss of control, damage or injury.
+- It has only been tested on the equipment the author owns, so far a RadioMaster Zorro. The RadioMaster TX16S is supported in simulation but has not been tested yet. Other radios, receivers, flight controllers and firmware versions may behave differently.
+- Remove the propellers before you change any settings. Check the saved values, and test carefully before you rely on functions that use the compass, such as GPS Rescue.
+- The software comes without any warranty, and the authors are not liable for damages, as described in sections 15 and 16 of the [license](LICENSE).
+
+## License
+
+The scripts are licensed under the [GNU General Public License v3.0](LICENSE), the same license as the original project. If you distribute them, modified or not, you must do so under the same license and make the source code available.
+
+- Original scripts: the Betaflight project and its contributors.
+- Magnetic declination, and related changes to the user interface and clock handling: added in this fork, 2025-2027.
+- `WMM.COF`: the World Magnetic Model, produced by NOAA's National Centers for Environmental Information and the British Geological Survey. It is not covered by the license above.
+- The calculation is tested against [pygeomag](https://github.com/boxpet/pygeomag).
