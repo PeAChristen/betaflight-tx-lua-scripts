@@ -35,10 +35,10 @@ local pageScrollY = 0
 local mainMenuScrollY = 0
 local PageFiles, Page, init, popupMenu
 
-local backgroundFill = TEXT_BGCOLOR or ERASE
-local foregroundColor = LINE_COLOR or SOLID
+local backgroundFill = COLOR_THEME_SECONDARY3 or TEXT_BGCOLOR or ERASE
+local foregroundColor = COLOR_THEME_PRIMARY3 or LINE_COLOR or SOLID
 
-local globalTextOptions = TEXT_COLOR or 0
+local globalTextOptions = COLOR_THEME_SECONDARY1 or TEXT_COLOR or 0
 
 local function saveSettings()
     if Page.values then
@@ -88,6 +88,11 @@ local function createPopupMenu()
     if uiState == uiStatus.pages then
         popupMenu[#popupMenu + 1] = { t = "save page", f = saveSettings }
         popupMenu[#popupMenu + 1] = { t = "reload", f = invalidatePages }
+        if Page and Page.actions and Page.values then
+            for _, action in ipairs(Page.actions(Page)) do
+                popupMenu[#popupMenu + 1] = { t = action.t, f = function() confirm(action.confirm) end }
+            end
+        end
     end
     popupMenu[#popupMenu + 1] = { t = "reboot", f = rebootFc }
     popupMenu[#popupMenu + 1] = { t = "acc cal", f = function() confirm("CONFIRM/acc_cal.lua") end }
@@ -181,8 +186,8 @@ end
 
 local function drawScreenTitle(screenTitle)
     if radio.highRes then
-        lcd.drawFilledRectangle(0, 0, LCD_W, 30, TITLE_BGCOLOR)
-        lcd.drawText(5,5,screenTitle, MENU_TITLE_COLOR)
+        lcd.drawFilledRectangle(0, 0, LCD_W, 30, COLOR_THEME_SECONDARY1 or TITLE_BGCOLOR)
+        lcd.drawText(5,5,screenTitle, COLOR_THEME_PRIMARY2 or MENU_TITLE_COLOR)
     else
         lcd.drawFilledRectangle(0, 0, LCD_W, 10, FORCE)
         lcd.drawText(1,1,screenTitle,INVERS)
@@ -259,6 +264,11 @@ local function drawPopupMenu()
     local h_line = radio.MenuBox.h_line
     local h_offset = radio.MenuBox.h_offset
     local h = #popupMenu * h_line + h_offset*2
+
+    -- Move a tall menu up so that all of it stays on the screen
+    if y + h > LCD_H then
+        y = math.max(LCD_H - h, 0)
+    end
 
     lcd.drawFilledRectangle(x,y,w,h,backgroundFill)
     lcd.drawRectangle(x,y,w-1,h-1,foregroundColor)

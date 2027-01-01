@@ -1,5 +1,5 @@
-This is my attempt to implement a way to calculate magnetic declination from the GPS data or by user entered data.
-Calculation code is from https://github.com/boxpet/pygeomag and converted into LUA.
+Betaflight TX Lua scripts 1.8.0 with magnetic declination calculated from GPS, see [Magnetic declination](#magnetic-declination).
+The calculation is tested against https://github.com/boxpet/pygeomag.
 
 ![BF lua logo light mode](docs/assets/images/bf_lua_logo_light_mode.png#gh-light-mode-only)
 ![BF lua logo dark mode](docs/assets/images/bf_lua_logo_dark_mode.png#gh-dark-mode-only)
@@ -74,6 +74,15 @@ Please note that if the "VTX" feature wasn't included in your Betaflight firmwar
 - [YAW] - Left to go back and right to enter the "SAVE / EXIT" menu.
 - [+] / [ENTER] - Manual refresh. Press if the script doesn't update.
 - [EXIT] - Close CMS menu and exit script. **!! IMPORTANT: Single press only. Long press will exit the script without closing CMS and as a result you will not be able to arm !!**
+
+### Magnetic declination
+
+The "Compass" page shows the declination stored in the flight controller and the number of GPS satellites. With 6 satellites or more, hold [ENTER] and select "calc decl" to calculate the declination for the current position, save it and read it back. The craft must be disarmed.
+
+- The model needs the telemetry sensors `GPS`, `Sats`, `Alt` and `FM`. Use "Discover new" on the telemetry page if they are missing.
+- The firmware must be built with magnetometer support, otherwise the page is not shown.
+- The date comes from GPS through the flight controller, or from the radio clock if the flight controller does not have it.
+- The World Magnetic Model in `SCRIPTS/BF/COMPASS/WMM.COF` is valid for 5 years (WMM-2025: 2025 to 2029). An outdated file still works but gives a warning. To update, replace it with the new `WMM.COF` from [NOAA](https://www.ncei.noaa.gov/products/world-magnetic-model).
 
 ### Background script
 
