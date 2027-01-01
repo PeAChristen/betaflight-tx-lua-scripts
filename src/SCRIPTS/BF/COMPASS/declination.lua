@@ -87,8 +87,10 @@ local function decimalYear(t)
 end
 
 function D.checkDate(t)
-    local year = decimalYear(t)
-    if year < D.epoch then
+    local valid = t.year >= D.epoch and t.year < D.epoch + 50
+        and t.mon >= 1 and t.mon <= 12 and t.day >= 1 and t.day <= 31
+    local year = valid and decimalYear(t)
+    if not year then
         -- the clock is not set: the middle of the model period is the best guess
         return "clock", D.epoch + VALID_YEARS / 2
     elseif year >= D.epoch + VALID_YEARS then
