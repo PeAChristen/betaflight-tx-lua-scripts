@@ -88,6 +88,11 @@ local function createPopupMenu()
     if uiState == uiStatus.pages then
         popupMenu[#popupMenu + 1] = { t = "save page", f = saveSettings }
         popupMenu[#popupMenu + 1] = { t = "reload", f = invalidatePages }
+        if Page and Page.actions and Page.values then
+            for _, action in ipairs(Page.actions(Page)) do
+                popupMenu[#popupMenu + 1] = { t = action.t, f = function() confirm(action.confirm) end }
+            end
+        end
     end
     popupMenu[#popupMenu + 1] = { t = "reboot", f = rebootFc }
     popupMenu[#popupMenu + 1] = { t = "acc cal", f = function() confirm("CONFIRM/acc_cal.lua") end }
