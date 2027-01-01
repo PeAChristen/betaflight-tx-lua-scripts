@@ -265,6 +265,11 @@ local function drawPopupMenu()
     local h_offset = radio.MenuBox.h_offset
     local h = #popupMenu * h_line + h_offset*2
 
+    -- Move a tall menu up so that all of it stays on the screen
+    if y + h > LCD_H then
+        y = math.max(LCD_H - h, 0)
+    end
+
     lcd.drawFilledRectangle(x,y,w,h,backgroundFill)
     lcd.drawRectangle(x,y,w-1,h-1,foregroundColor)
     lcd.drawText(x+h_line/2,y+h_offset,"Menu:",globalTextOptions)
