@@ -20,6 +20,46 @@ end
 labels[#labels + 1] = { t = "Compass Settings", x = x,          y = inc.y(lineSpacing) }
 fields[#fields + 1] = { t = "Declination",      x = x + indent, y = inc.y(lineSpacing), sp = x + sp, min = minDecl, max = maxDecl, vals = { 1, 2 }, scale = 10 }
 
+-- Live satellite count, so it is clear when "calc decl" can run. The text is
+-- looked up whenever a renderer reads it, so every UI stays up to date.
+local T = assert(loadScript("COMPASS/telemetry.lua"))()
+local hasSensor = getFieldInfo("Sats") ~= nil
+
+local function live(item, key, read)
+    return setmetatable(item, {
+        __index = function(_, k)
+            if k == key then
+                return read()
+            end
+        end,
+    })
+end
+
+local function satsText()
+    if not hasSensor then
+        return "no data"
+    end
+    local sats, lat = T.position()
+    return math.floor(sats) .. (lat and " OK" or " of " .. T.minSats)
+end
+
+local function hintText()
+    if not hasSensor then
+        return "No Sats sensor found"
+    end
+    local _, lat = T.position()
+    return lat and "calc decl: set from GPS" or "calc decl: wait for GPS"
+end
+
+fields[#fields + 1] = live({ t = "Satellites", x = x + indent, y = inc.y(lineSpacing), sp = x + sp, ro = true }, "value", satsText)
+
+-- The colour UIs have a button on the page instead of the menu
+if not radio.highRes then
+    inc.y(lineSpacing)
+    labels[#labels + 1] = { t = "Hold [ENTER] for menu:", x = x, y = inc.y(lineSpacing) }
+    labels[#labels + 1] = live({ x = x + indent, y = inc.y(lineSpacing) }, "t", hintText)
+end
+
 return {
    read        = 133, -- MSP_COMPASS_CONFIG
    write       = 224, -- MSP_SET_COMPASS_CONFIG

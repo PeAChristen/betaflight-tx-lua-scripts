@@ -128,6 +128,15 @@ Please note that if the "VTX" feature wasn't included in your Betaflight firmwar
 - [+] / [ENTER] - Manual refresh. Press if the script doesn't update.
 - [EXIT] - Close CMS menu and exit script. **!! IMPORTANT: Single press only. Long press will exit the script without closing CMS and as a result you will not be able to arm !!**
 
+### Magnetic declination
+
+The "Compass" page shows the declination stored in the flight controller and the number of GPS satellites. With 6 satellites or more, use "Calculate from GPS" (on black and white radios, hold [ENTER] and select "calc decl") to calculate the declination for the current position, save it and read it back. The craft must be disarmed.
+
+- The model needs the telemetry sensors `GPS`, `Sats`, `Alt` and `FM`. Use "Discover new" on the telemetry page if they are missing.
+- The firmware must be built with magnetometer support, otherwise the page is not shown.
+- The date comes from GPS through the flight controller, or from the radio clock if the flight controller does not have it.
+- The World Magnetic Model in `SCRIPTS/BF/COMPASS/WMM.COF` is valid for 5 years (WMM-2025: 2025 to 2029). An outdated file still works but gives a warning. To update, replace it with the new `WMM.COF` from [NOAA](https://www.ncei.noaa.gov/products/world-magnetic-model).
+
 ### Background script
 
 The optional background script offers RTC synchronization and RSSI through MSP. RSSI will only be sent if no other RSSI source is detected. It can be setup as a special or global function in OpenTX. The image below shows how to run the background script as a special function.

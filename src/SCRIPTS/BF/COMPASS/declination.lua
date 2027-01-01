@@ -5,7 +5,7 @@
 --
 --   local D = assert(loadScript("COMPASS/declination.lua"))()
 --   D.readHeader()                       -> true | nil, err   (sets D.epoch, D.model)
---   D.checkDate(getDateTime())           -> "ok" | "expired" | "clock", decimal year to use
+--   D.checkDate({ year, mon, day })       -> "ok" | "expired" | "clock", decimal year to use
 --   D.start(lat, lon, alt_m, year)       -> true | nil, err
 --   D.step()                             -> nil (busy) | degrees | false, err
 --   D.stop()                             -> abort and release memory
@@ -89,7 +89,7 @@ end
 function D.checkDate(t)
     local year = decimalYear(t)
     if year < D.epoch then
-        -- radio clock is not set: the middle of the model period is the best guess
+        -- the clock is not set: the middle of the model period is the best guess
         return "clock", D.epoch + VALID_YEARS / 2
     elseif year >= D.epoch + VALID_YEARS then
         return "expired", year

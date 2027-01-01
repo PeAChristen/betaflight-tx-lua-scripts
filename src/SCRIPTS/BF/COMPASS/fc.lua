@@ -1,10 +1,11 @@
 -- Runs a list of MSP requests in order, resending each until it is answered.
---   local request = fc.read()  or  fc.save(lo, hi)
+--   local request = fc.time(), fc.read() or fc.save(lo, hi)
 --   request() -> nil (busy) | reply of the last request | false (gave up)
 
 local MSP_COMPASS_CONFIG = 133
 local MSP_SET_COMPASS_CONFIG = 224
 local MSP_EEPROM_WRITE = 250
+local MSP_RTC = 247
 local MAX_TRIES = 4
 
 local function sequence(list)
@@ -39,6 +40,10 @@ local function sequence(list)
 end
 
 return {
+    -- The FC sets its clock from GPS. The reply is empty until it has the time.
+    time = function()
+        return sequence({ { MSP_RTC } })
+    end,
     read = function()
         return sequence({ { MSP_COMPASS_CONFIG } })
     end,

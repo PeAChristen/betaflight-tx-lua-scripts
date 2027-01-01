@@ -11,15 +11,18 @@ local HOLD = 300         -- each result message stays for 3 s
 local returnTable = { f = nil, t = "Checking GPS..." }
 
 local stage, startTS
-local year, warning
+local lat, lon, alt
+local warning
 local request, lo, hi, old, new
 
 -- messages shown one after another before returning to the menu
-local messages, shownTS
+-- (the table library does not exist on black and white radios)
+local messages, shownTS, shown
 
 local function finish(text)
     D.stop()
     messages = { text, warning }
+    shown = 1
     shownTS = getTime()
     returnTable.t = text
 end
@@ -28,11 +31,11 @@ local function showMessages()
     if shownTS + HOLD >= getTime() then
         return false
     end
-    table.remove(messages, 1)
-    if not messages[1] then
+    shown = shown + 1
+    if not messages[shown] then
         return true
     end
-    returnTable.t = messages[1]
+    returnTable.t = messages[shown]
     shownTS = getTime()
     return false
 end
@@ -45,30 +48,48 @@ function stages.start()
     if not ok then
         return finish(err)
     end
-    local state
-    state, year = D.checkDate(getDateTime())
-    if state == "expired" then
-        warning = "WMM.COF is outdated"
-    elseif state == "clock" then
-        warning = "Check radio clock!"
-    end
     stage = stages.gps
 end
 
 function stages.gps()
-    local sats, lat, lon, alt = T.position()
+    local sats
+    sats, lat, lon, alt = T.position()
     if lat then
-        local ok, err = D.start(lat, lon, alt, year)
-        if not ok then
-            return finish(err)
-        end
-        returnTable.t = "Calculating..."
-        stage = stages.calculate
+        returnTable.t = "Reading GPS time..."
+        request = fc.time()
+        stage = stages.time
     elseif startTS + GPS_TIMEOUT < getTime() then
         finish("No GPS fix (" .. math.floor(sats) .. " sats)")
     else
         returnTable.t = "GPS: " .. math.floor(sats) .. " of " .. T.minSats .. " sats"
     end
+end
+
+-- GPS time from the FC first, then the radio clock, then the middle of the
+-- WMM period
+function stages.time()
+    local reply = request()
+    if reply == nil then
+        return
+    end
+    local state, year
+    if reply and #reply >= 4 then
+        state, year = D.checkDate({ year = reply[1] + reply[2] * 256, mon = reply[3], day = reply[4] })
+    end
+    if not state or state == "clock" then
+        state, year = D.checkDate(getDateTime())
+    end
+    if state == "expired" then
+        warning = "WMM.COF is outdated"
+    elseif state == "clock" then
+        warning = "Date is unknown!"
+    end
+    local ok, err = D.start(lat, lon, alt, year)
+    if not ok then
+        return finish(err)
+    end
+    returnTable.t = "Calculating..."
+    stage = stages.calculate
 end
 
 function stages.calculate()
