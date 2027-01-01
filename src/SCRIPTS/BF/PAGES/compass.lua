@@ -18,7 +18,7 @@ if apiVersion < 1.47 then
 end
 
 labels[#labels + 1] = { t = "Compass Settings", x = x,          y = inc.y(lineSpacing) }
-fields[#fields + 1] = { t = "Declination",      x = x + indent, y = inc.y(lineSpacing), sp = x + sp, min = minDecl, max = maxDecl, vals = { 1, 2 }, scale = 10 }
+fields[#fields + 1] = { t = "FC declination",   x = x + indent, y = inc.y(lineSpacing), sp = x + sp, min = minDecl, max = maxDecl, vals = { 1, 2 }, scale = 10 }
 
 -- The World Magnetic Model on the SD card, e.g. 2025 for WMM-2025
 local function modelText()
