@@ -37,7 +37,7 @@ local config = {
     -- SD card, which is a flow of its own rather than the settings UI. Add
     -- BUILD_OPTION.VTX here to exercise it. OSD_SD is what puts the OSD
     -- Elements page on the menu.
-    buildOptions = { "GPS", "OSD_SD" },
+    buildOptions = { "GPS", "MAG", "OSD_SD" },
 
     -- Frames to wait before answering. 1 keeps the depth-1 request/response
     -- alternation the real link has; 0 would let a page fill in the same frame
@@ -58,6 +58,7 @@ local MSP_OSD_CONFIG = 84
 
 local BUILD_OPTION = {
     GPS = 16412,
+    MAG = 16415,
     OSD_SD = 16416,
     VTX = 16421,
 }
@@ -240,6 +241,7 @@ local writes = {
     [93] = { read = 92, apply = replaceBlock }, -- MSP_SET_FILTER_CONFIG
     [91] = { read = 90, apply = replaceBlock }, -- MSP_SET_ADVANCED_CONFIG
     [141] = { read = 140, apply = replaceBlock }, -- MSP_SET_SIMPLIFIED_TUNING
+    [224] = { read = 133, apply = replaceBlock }, -- MSP_SET_COMPASS_CONFIG
     [85] = { read = 84, apply = applyOsdElement }, -- MSP_SET_OSD_CONFIG
     [210] = { read = 150, apply = applyProfileSelect }, -- MSP_SELECT_SETTING
 }

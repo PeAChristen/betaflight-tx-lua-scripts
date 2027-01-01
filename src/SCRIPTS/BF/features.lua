@@ -3,6 +3,7 @@ local features = {
     gps      = true,
     osdSD    = true,
     blackbox = true,
+    compass  = true,
 }
 
 return features
